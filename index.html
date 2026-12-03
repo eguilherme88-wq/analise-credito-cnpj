@@ -18,7 +18,7 @@ footer{padding:16px;text-align:center;color:#64748b;font-size:12px}
 </style><script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script></head><body>
 <header><h1>📊 Análise de Crédito por CNPJ</h1><p>Central de Balanços (Serpro) • CND Federal • CND Estadual • CND Municipal • CNDT • FGTS</p></header>
 <div class="wrap">
-<div class="alert"><b>Atenção:</b> a Central de Balanços do Serpro e a API CND do Conecta gov exigem credenciais gov.br / Serpro, login e captcha. Agora basta digitar o CNPJ: ele busca os dados cadastrais abertos na internet e já gera score, limite e parecer automáticos. Balanço e CNDs continuam dependendo de login gov.br / captcha — por isso o sistema indica exatamente o que falta para a análise completa. Lance os valores dos documentos oficiais abaixo.</div>
+<div class="alert"><b>Atenção:</b> a Central de Balanços do Serpro e a API CND do Conecta gov exigem credenciais gov.br / Serpro, login e captcha. Basta digitar o CNPJ: ele busca os dados abertos na internet e gera score + parecer automáticos. O balanço pode ser enviado em PDF/Excel e ele preenche os 2 exercícios sozinho.</div>
 
 <div class="tabs no-print">
 <button class="tab active" data-t="consulta">1. Consulta</button><button class="tab" data-t="balanco">2. Balanço e Indicadores</button>
@@ -35,11 +35,7 @@ footer{padding:16px;text-align:center;color:#64748b;font-size:12px}
 <div><label>Data de abertura</label><input id="abertura" type="date"></div><div><label>Endereço</label><input id="endereco"></div>
 </div><br>
 <button onclick="consultar()">🔍 Consultar e Analisar Automaticamente</button> <button class="sec" onclick="limpar()">Limpar</button>
-<p id="msgCnpj"></p>
-<div id="autoBox" style="background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:10px;margin-top:10px;display:none">
-<b>🤖 Análise automática gerada</b><div id="autoAnalise" style="font-size:14px;line-height:1.6;margin-top:6px"></div>
-<div style="margin-top:8px"><button onclick="irParecer()">Ver parecer completo e score →</button> <button class="sec" onclick="salvarAuto()">Salvar esta análise no histórico</button></div></div>
-<div class="grid" style="margin-top:10px"><div><label>Natureza Jurídica</label><input id="natureza"></div><div><label>Qtd. Sócios</label><input id="socios" type="number"></div><div><label>Telefone / E-mail</label><input id="contato"></div><div><label>Optante Simples / MEI</label><input id="simples"></div></div>
+<p id="msgCnpj"></p><div id="autoBox" style="background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:10px;margin-top:10px;display:none"><b>🤖 Análise automática gerada</b><div id="autoAnalise" style="font-size:14px;line-height:1.6;margin-top:6px"></div><div style="margin-top:8px"><button onclick="irParecer()">Ver parecer completo e score →</button> <button class="sec" onclick="salvarAuto()">Salvar esta análise no histórico</button></div></div><div class="grid" style="margin-top:10px"><div><label>Natureza Jurídica</label><input id="natureza"></div><div><label>Qtd. Sócios</label><input id="socios" type="number"></div><div><label>Telefone / E-mail</label><input id="contato"></div><div><label>Optante Simples / MEI</label><input id="simples"></div></div>
 <h3>Links oficiais</h3><div class="links">
 <a href="https://centraldebalancos.estaleiro.serpro.gov.br" target="_blank">Central de Balanços — Serpro</a>
 <a href="https://servicos.receita.fazenda.gov.br/Servicos/certidaointernet/pj/emitir" target="_blank">CND Federal — RFB / PGFN</a>
@@ -49,14 +45,7 @@ footer{padding:16px;text-align:center;color:#64748b;font-size:12px}
 </div><p>Estadual: consulte a SEFAZ da UF informada. Municipal: consulte a prefeitura do município informado.</p>
 </section>
 
-<section id="balanco" class="card hidden"><h2>Balanço — lance os valores dos documentos oficiais</h2>
-<div style="background:#eef6ff;border:1px dashed #0f3b66;padding:14px;border-radius:10px;margin-bottom:12px">
-<b>📎 Enviar balanço para preencher automaticamente</b><br>
-<span style="font-size:13px;color:#444">Aceita PDF, Excel (.xlsx/.xls), CSV ou TXT da Central de Balanços / SPED. O sistema procura os nomes das contas e preenche os campos. Confira os valores antes de calcular.</span><br><br>
-<input type="file" id="uploadBalanco" accept=".pdf,.xlsx,.xls,.csv,.txt,.png,.jpg,.jpeg" style="border:0;padding:0">
-<button onclick="processarBalanco()">Ler arquivo e preencher</button> <button class="sec" onclick="document.getElementById('uploadBalanco').value='';document.getElementById('previewBalanco').textContent=''">Limpar arquivo</button>
-<p id="statusBalanco" style="font-size:13px"></p><pre id="previewBalanco" style="white-space:pre-wrap;background:#fff;border:1px solid #e2e8f0;padding:10px;border-radius:8px;max-height:220px;overflow:auto;font-size:12px"></pre>
-</div>
+<section id="balanco" class="card hidden"><h2>Balanço — lance os valores dos documentos oficiais</h2><div style="background:#eef6ff;border:1px dashed #0f3b66;padding:14px;border-radius:10px;margin-bottom:12px"><b>📎 Enviar balanço para preencher automaticamente (2 exercícios)</b><br><span style="font-size:13px;color:#444">Aceita PDF, Excel, CSV ou TXT. Lê as 2 colunas de anos (ex: 2022 e 2021) e, se estiver em milhares de reais, já multiplica por 1.000. Confira os valores antes de calcular.</span><br><br><input type="file" id="uploadBalanco" accept=".pdf,.xlsx,.xls,.csv,.txt" style="border:0;padding:0"><button onclick="processarBalanco()">Ler arquivo e preencher</button> <button class="sec" onclick="document.getElementById('uploadBalanco').value='';document.getElementById('previewBalanco').textContent=''">Limpar arquivo</button><p id="statusBalanco" style="font-size:13px"></p><pre id="previewBalanco" style="white-space:pre-wrap;background:#fff;border:1px solid #e2e8f0;padding:10px;border-radius:8px;max-height:220px;overflow:auto;font-size:12px"></pre></div>
 <div class="grid">
 <div><label>Exercício atual</label><input id="ano1" type="number" value="2025"></div><div><label>Exercício anterior</label><input id="ano0" type="number" value="2024"></div>
 </div><h3>Exercício atual (R$)</h3><div class="grid" id="f1"></div><h3>Exercício anterior (R$)</h3><div class="grid" id="f0"></div><br>
@@ -100,92 +89,53 @@ function renderHist(){let h=JSON.parse(localStorage.getItem("credito_cnpj")||"[]
 function delHist(i){let h=JSON.parse(localStorage.getItem("credito_cnpj")||"[]");h.splice(i,1);localStorage.setItem("credito_cnpj",JSON.stringify(h));renderHist()}
 function limpar(){document.querySelectorAll("input,textarea,select").forEach(e=>e.value="");renderHist()}
 async function consultar(){
-  const c=document.getElementById("cnpj").value.replace(/\D/g,"");
-  if(c.length!==14){document.getElementById("msgCnpj").textContent="CNPJ deve ter 14 dígitos.";return}
-  document.getElementById("msgCnpj").textContent="Buscando em todas as fontes abertas disponíveis... (BrasilAPI + OpenCNPJ)";
-  const urls=[`https://brasilapi.com.br/api/cnpj/v1/${c}`,`https://api.opencnpj.org/${c}`];
-  const res=await Promise.allSettled(urls.map(u=>fetch(u).then(r=>{if(!r.ok) throw 0; return r.json()})));
-  const d=res[0].status==='fulfilled'?res[0].value:null;
-  const o=res[1].status==='fulfilled'?res[1].value:null;
-  if(!d && !o){document.getElementById("msgCnpj").textContent="Não consegui buscar agora. Verifique a internet e tente de novo — as fontes abertas podem estar fora do ar momentaneamente.";return}
-  const razao=(d&&d.razao_social)||(o&&o.razao_social)||"";
-  const fant=(d&&d.nome_fantasia)||(o&&o.nome_fantasia)||"";
-  const sit=(d&&d.descricao_situacao_cadastral)||(o&&o.situacao_cadastral)||"";
-  const porte=(d&&d.porte)||(o&&o.porte)||"";
-  const cnae=(d&&d.cnae_fiscal_descricao)||(o&&(o.cnae_fiscal_descricao||o.cnae_fiscal))||"";
-  const uf=(d&&d.uf)||(o&&o.uf)||""; const mun=(d&&d.municipio)||(o&&o.municipio)||"";
-  const cap=parseFloat((d&&d.capital_social)||(o&&o.capital_social)||0)||0;
-  const abert=(d&&d.data_inicio_atividade)||(o&&o.data_inicio_atividade)||"";
-  const nat=(d&&d.natureza_juridica)||(o&&o.natureza_juridica)||"";
-  const sociosN=((o&&o.socios)||(d&&d.qsa)||[]).length;
-  const tel=(d&&d.ddd_telefone_1)||(o&&o.telefone)||""; const mail=(d&&d.email)||(o&&o.email)||"";
-  const simp=(o&&o.simples)?(o.simples.optante?"Simples — Optante":"Simples — Não optante"):(d&&d.opcao_pelo_simples?"Simples":"");
-  document.getElementById("razao").value=razao; document.getElementById("fantasia").value=fant; document.getElementById("situacao").value=sit;
-  document.getElementById("porte").value=porte; document.getElementById("cnae").value=cnae; document.getElementById("uf").value=uf;
-  document.getElementById("municipio").value=mun; document.getElementById("capital").value=cap;
-  document.getElementById("endereco").value=`${(d&&d.logradouro)||(o&&o.logradouro)||""} ${(d&&d.numero)||(o&&o.numero)||""} ${(d&&d.bairro)||(o&&o.bairro)||""} ${mun}/${uf}`;
-  if(abert) document.getElementById("abertura").value=abert;
-  document.getElementById("natureza").value=nat; document.getElementById("socios").value=sociosN||"";
-  document.getElementById("contato").value=[tel,mail].filter(Boolean).join(" / "); document.getElementById("simples").value=simp;
-  // ---- ANÁLISE AUTOMÁTICA com o que a internet aberta entrega ----
-  let idade=0; if(abert){ idade=Math.floor((new Date()-new Date(abert))/31557600000); }
-  let pts=0, motivos=[];
-  const ativa=/ativa/i.test(sit); if(ativa){pts+=30; motivos.push("✅ Situação cadastral ATIVA (+30)")} else {motivos.push("⛔ Situação NÃO ativa — risco alto, análise trava aqui")}
-  if(idade>=10){pts+=20; motivos.push(`✅ Empresa com ${idade} anos de mercado (+20)`)} else if(idade>=3){pts+=14; motivos.push(`⚠️ Empresa com ${idade} anos — ainda jovem (+14)`)} else if(idade>=1){pts+=7; motivos.push(`⚠️ Empresa com ${idade} ano(s) — muito nova (+7)`)} else {motivos.push("⛔ Empresa com menos de 1 ano — sem histórico")}
-  if(cap>=500000){pts+=20; motivos.push(`✅ Capital social alto: R$ ${fmt(cap)} (+20)`)} else if(cap>=100000){pts+=14; motivos.push(`✅ Capital social: R$ ${fmt(cap)} (+14)`)} else if(cap>0){pts+=7; motivos.push(`⚠️ Capital social baixo: R$ ${fmt(cap)} (+7)`)} else {motivos.push("⛔ Capital social não informado / zero")}
-  if(/LTDA|EIRELI|SA|S\/A/i.test(nat)){pts+=10; motivos.push("✅ Natureza jurídica com responsabilidade limitada (+10)")} else if(nat){pts+=5; motivos.push(`⚠️ Natureza jurídica: ${nat} (+5)`)}
-  if(sociosN>=2){pts+=10; motivos.push(`✅ ${sociosN} sócios — gestão compartilhada (+10)`)} else if(sociosN===1){pts+=5; motivos.push("⚠️ Sócio único (+5)")}
-  if(/MEI/i.test(porte)||/micro/i.test(sit)) motivos.push("ℹ️ Porte pequeno: limite deve ser conservador");
-  const scoreAuto=Math.min(1000, pts*10);
-  const faixaAuto= !ativa ? "E — Reprovado (situação não ativa)" : scoreAuto>=800?"A — Excelente":scoreAuto>=650?"B — Bom":scoreAuto>=450?"C — Regular":scoreAuto>=250?"D — Fraco":"E — Reprovado";
-  const perc= scoreAuto>=800?0.30:scoreAuto>=650?0.20:scoreAuto>=450?0.10:0.05;
-  const limiteAuto=cap*perc;
-  const decisaoAuto= !ativa?"Reprovar":scoreAuto>=650?"Aprovar":scoreAuto>=450?"Aprovar com garantias":"Aguardar documentos";
-  document.getElementById("score").textContent=scoreAuto; document.getElementById("faixa").textContent=faixaAuto;
-  document.getElementById("limite").textContent="R$ "+fmt(limiteAuto); document.getElementById("decisao").value=decisaoAuto;
-  const parecer=`ANÁLISE AUTOMÁTICA — ${razao} (${document.getElementById("cnpj").value})\n\n${motivos.join("\n")}\n\nScore automático (dados cadastrais abertos): ${scoreAuto}/1000 — ${faixaAuto}\nLimite sugerido: R$ ${fmt(limiteAuto)} (${Math.round(perc*100)}% do capital social)\nDecisão sugerida: ${decisaoAuto}\n\n⚠️ O QUE FALTA PARA A ANÁLISE COMPLETA: balanço (Central de Balanços/Serpro) e CNDs (Federal/Estadual/Municipal) NÃO são liberados pela internet aberta — exigem login gov.br, captcha e credencial Serpro. Por isso: (1) envie o PDF/Excel do balanço na aba Balanço, (2) consulte as CNDs nos links oficiais e lance na aba CNDs, (3) clique em Calcular score para o score final com balanço + CNDs.`;
-  document.getElementById("parecerTxt").value=parecer;
-  document.getElementById("autoAnalise").innerHTML=`<b>${razao}</b> — ${idade} anos • Capital R$ ${fmt(cap)} • ${sit} • ${porte}<br><b>Score automático: ${scoreAuto}/1000 — ${faixaAuto}</b><br><b>Limite sugerido: R$ ${fmt(limiteAuto)}</b> • Decisão sugerida: <b>${decisaoAuto}</b><br>${motivos.join("<br>")}`;
-  document.getElementById("autoBox").style.display="block";
-  document.getElementById("msgCnpj").textContent="✅ Dados buscados na internet e análise automática pronta. Role para baixo para ver o resumo, ou vá em Ver parecer completo.";
-  window._auto={score:scoreAuto,faixa:faixaAuto,decisao:decisaoAuto,limite:limiteAuto,parecer};
+const c=document.getElementById('cnpj').value.replace(/\D/g,'');
+if(c.length!==14){document.getElementById('msgCnpj').textContent='CNPJ deve ter 14 dígitos.';return}
+document.getElementById('msgCnpj').textContent='Buscando... (BrasilAPI + OpenCNPJ)';
+const urls=['https://brasilapi.com.br/api/cnpj/v1/'+c,'https://api.opencnpj.org/'+c];
+const res=await Promise.allSettled(urls.map(u=>fetch(u).then(r=>{if(!r.ok) throw 0; return r.json()})));
+const d=res[0].status==='fulfilled'?res[0].value:null; const o=res[1].status==='fulfilled'?res[1].value:null;
+if(!d && !o){document.getElementById('msgCnpj').textContent='Não consegui buscar agora. Verifique a internet.';return}
+const razao=(d&&d.razao_social)||(o&&o.razao_social)||''; const fant=(d&&d.nome_fantasia)||(o&&o.nome_fantasia)||'';
+const sit=(d&&d.descricao_situacao_cadastral)||(o&&o.situacao_cadastral)||''; const porte=(d&&d.porte)||(o&&o.porte)||'';
+const cnae=(d&&d.cnae_fiscal_descricao)||(o&&(o.cnae_fiscal_descricao||o.cnae_fiscal))||'';
+const uf=(d&&d.uf)||(o&&o.uf)||''; const mun=(d&&d.municipio)||(o&&o.municipio)||'';
+const cap=parseFloat((d&&d.capital_social)||(o&&o.capital_social)||0)||0; const abert=(d&&d.data_inicio_atividade)||(o&&o.data_inicio_atividade)||'';
+const nat=(d&&d.natureza_juridica)||(o&&o.natureza_juridica)||''; const sociosN=((o&&o.socios)||(d&&d.qsa)||[]).length;
+const tel=(d&&d.ddd_telefone_1)||(o&&o.telefone)||''; const mail=(d&&d.email)||(o&&o.email)||'';
+document.getElementById('razao').value=razao; document.getElementById('fantasia').value=fant; document.getElementById('situacao').value=sit;
+document.getElementById('porte').value=porte; document.getElementById('cnae').value=cnae; document.getElementById('uf').value=uf;
+document.getElementById('municipio').value=mun; document.getElementById('capital').value=cap;
+document.getElementById('endereco').value=((d&&d.logradouro)||(o&&o.logradouro)||'')+' '+((d&&d.numero)||(o&&o.numero)||'')+' '+((d&&d.bairro)||(o&&o.bairro)||'')+' '+mun+'/'+uf;
+if(abert) document.getElementById('abertura').value=abert;
+document.getElementById('natureza').value=nat; document.getElementById('socios').value=sociosN||'';
+document.getElementById('contato').value=[tel,mail].filter(Boolean).join(' / ');
+let idade=0; if(abert){idade=Math.floor((new Date()-new Date(abert))/31557600000);}
+let pts=0, motivos=[]; const ativa=/ativa/i.test(sit);
+if(ativa){pts+=30; motivos.push('Situação ATIVA (+30)')} else {motivos.push('Situação NÃO ativa — risco alto')}
+if(idade>=10){pts+=20; motivos.push('Empresa com '+idade+' anos (+20)')} else if(idade>=3){pts+=14; motivos.push('Empresa com '+idade+' anos (+14)')} else if(idade>=1){pts+=7; motivos.push('Empresa com '+idade+' ano(s) (+7)')}
+if(cap>=500000){pts+=20; motivos.push('Capital alto: R$ '+fmt(cap)+' (+20)')} else if(cap>=100000){pts+=14; motivos.push('Capital: R$ '+fmt(cap)+' (+14)')} else if(cap>0){pts+=7; motivos.push('Capital baixo: R$ '+fmt(cap)+' (+7)')}
+if(/LTDA|EIRELI|SA/i.test(nat)){pts+=10; motivos.push('Natureza com responsabilidade limitada (+10)')}
+if(sociosN>=2){pts+=10; motivos.push(sociosN+' sócios (+10)')} else if(sociosN===1){pts+=5; motivos.push('Sócio único (+5)')}
+const scoreAuto=Math.min(1000, pts*10);
+const faixaAuto=!ativa?'E — Reprovado':scoreAuto>=800?'A — Excelente':scoreAuto>=650?'B — Bom':scoreAuto>=450?'C — Regular':scoreAuto>=250?'D — Fraco':'E — Reprovado';
+const perc=scoreAuto>=800?0.30:scoreAuto>=650?0.20:scoreAuto>=450?0.10:0.05; const limiteAuto=cap*perc;
+const decisaoAuto=!ativa?'Reprovar':scoreAuto>=650?'Aprovar':scoreAuto>=450?'Aprovar com garantias':'Aguardar documentos';
+document.getElementById('score').textContent=scoreAuto; document.getElementById('faixa').textContent=faixaAuto;
+document.getElementById('limite').textContent='R$ '+fmt(limiteAuto); document.getElementById('decisao').value=decisaoAuto;
+document.getElementById('parecerTxt').value='ANÁLISE AUTOMÁTICA — '+razao+'\n\n'+motivos.join('\n')+'\n\nScore: '+scoreAuto+'/1000 — '+faixaAuto+'\nLimite: R$ '+fmt(limiteAuto)+'\nDecisão: '+decisaoAuto;
+document.getElementById('autoAnalise').innerHTML='<b>'+razao+'</b> — '+idade+' anos • Capital R$ '+fmt(cap)+' • '+sit+'<br><b>Score: '+scoreAuto+'/1000 — '+faixaAuto+'</b><br><b>Limite: R$ '+fmt(limiteAuto)+'</b> • Decisão: <b>'+decisaoAuto+'</b><br>'+motivos.join('<br>');
+document.getElementById('autoBox').style.display='block'; document.getElementById('msgCnpj').textContent='Dados buscados e análise pronta.';
+window._auto={score:scoreAuto,faixa:faixaAuto,decisao:decisaoAuto,parecer:document.getElementById('parecerTxt').value};
 }
-function irParecer(){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelector('[data-t="parecer"]').classList.add("active");["consulta","balanco","cnd","parecer","hist"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!=="parecer"))}
-function salvarAuto(){ if(!window._auto){alert("Faça a consulta primeiro.");return} document.getElementById("dataAn").value=new Date().toISOString().slice(0,10); const item={cnpj:document.getElementById("cnpj").value,empresa:document.getElementById("razao").value,score:window._auto.score,faixa:window._auto.faixa,decisao:window._auto.decisao,data:document.getElementById("dataAn").value,parecer:document.getElementById("parecerTxt").value}; let hh=JSON.parse(localStorage.getItem("credito_cnpj")||"[]"); hh.unshift(item); localStorage.setItem("credito_cnpj",JSON.stringify(hh)); renderHist(); alert("Análise automática salva!"); }
-async function lerTextoArquivo(f){
-  const ext=f.name.split('.').pop().toLowerCase();
-  if(ext==='pdf'){
-    if(!window.pdfjsLib) throw new Error('PDF indisponível offline');
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const buf=await f.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data:buf}).promise; let txt='';
-    for(let i=1;i<=pdf.numPages;i++){ const p=await pdf.getPage(i); const c=await p.getTextContent(); txt+=c.items.map(x=>x.str).join(' ')+'\n'; }
-    return txt;
-  }
-  if(ext==='xlsx'||ext==='xls'){
-    if(!window.XLSX) throw new Error('Excel indisponível offline');
-    const buf=await f.arrayBuffer(); const wb=XLSX.read(buf,{type:'array'}); let txt='';
-    wb.SheetNames.forEach(n=>{ txt+=XLSX.utils.sheet_to_csv(wb.Sheets[n])+'\n'; });
-    return txt;
-  }
-  return await f.text();
-}
-async function processarBalanco(){
-  const f=document.getElementById('uploadBalanco').files[0];
-  if(!f){ document.getElementById('statusBalanco').textContent='Escolha um arquivo primeiro.'; return; }
-  const ext=f.name.split('.').pop().toLowerCase();
-  if(['png','jpg','jpeg'].includes(ext)){ document.getElementById('statusBalanco').textContent='Imagem: o navegador não lê valores de foto sozinho. Envie o PDF ou Excel do balanço, ou digite os valores. A foto fica salva apenas como referência — use o campo abaixo se quiser anexar.'; return; }
-  document.getElementById('statusBalanco').textContent='Lendo arquivo...';
-  try{
-    const texto=await lerTextoArquivo(f);
-    document.getElementById('previewBalanco').textContent=texto.slice(0,4000);
-    const vals=extrairValores(texto);
-    // tenta separar 2 exercícios: procura blocos com ano
-    let preenchidos=0;
-    for(const k in vals){ const el=document.getElementById('a1_'+k); if(el){ el.value=vals[k]; preenchidos++; } }
-    document.getElementById('statusBalanco').innerHTML = preenchidos? `✅ <b>${preenchidos} campo(s)</b> preenchidos no <b>Exercício atual</b> a partir do arquivo. <b>Confira cada valor</b> — se o arquivo tinha 2 anos, copie os valores do ano anterior para a parte de Exercício anterior e clique em Calcular indicadores.` : 'Não consegui identificar os valores automaticamente. Veja o texto extraído abaixo e digite os valores manualmente. Dica: o arquivo precisa ter os nomes das contas, ex: “Ativo Circulante … 1.234.567,89”.';
-    if(preenchidos) calcular();
-  }catch(e){ document.getElementById('statusBalanco').textContent='Não consegui ler o arquivo: '+e.message+' — tente enviar em CSV, TXT, Excel ou PDF com texto selecionável.'; }
-}
+function irParecer(){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelector('[data-t="parecer"]').classList.add('active');['consulta','balanco','cnd','parecer','hist'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!=='parecer'))}
+function salvarAuto(){if(!window._auto){alert('Faça a consulta primeiro.');return} document.getElementById('dataAn').value=new Date().toISOString().slice(0,10); const item={cnpj:document.getElementById('cnpj').value,empresa:document.getElementById('razao').value,score:window._auto.score,faixa:window._auto.faixa,decisao:window._auto.decisao,data:document.getElementById('dataAn').value,parecer:window._auto.parecer}; let hh=JSON.parse(localStorage.getItem('credito_cnpj')||'[]'); hh.unshift(item); localStorage.setItem('credito_cnpj',JSON.stringify(hh)); renderHist(); alert('Análise salva!');}
+function parseBRNum(s){if(s==null) return NaN; let t=String(s).trim(); if(t==='-'||t==='') return NaN; t=t.replace(/\u00a0/g,'').replace(/\s/g,''); const neg=/^\(.*\)$/.test(t)||t.startsWith('-'); t=t.replace(/[()\-]/g,''); if(t.includes(',')){t=t.replace(/\./g,'').replace(',','.');} const n=parseFloat(t); return isNaN(n)?NaN:(neg?-n:n);}
+function numerosApos(texto,rotulos){const low=texto.toLowerCase(); for(const r of rotulos){let pos=0; let best=null; while(true){const idx=low.indexOf(r,pos); if(idx<0) break; pos=idx+1; const apos=low.slice(idx+r.length, idx+r.length+30).trim(); if(/^(não|nao|circulante)\b/.test(apos)) continue; const trecho=texto.slice(idx, idx+200); const nums=(trecho.match(/\(?\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?\)?/g)||[]).map(parseBRNum).filter(n=>!isNaN(n)); if(nums.length>=2) best=nums.slice(-2); else if(nums.length===1) best=[nums[0],NaN]; } if(best) return best; } return [NaN,NaN];}
+function extrairValores(texto){const t=texto.replace(/\s+/g,' '); const mult=/milhares/i.test(t)?1000:1; const anos=(t.match(/20\d{2}\s+e\s+20\d{2}/)||[])[0]; let ano1=null,ano0=null; if(anos){const a=anos.match(/20\d{2}/g); ano1=+a[0]; ano0=+a[1];} const get=(labels)=>numerosApos(t,labels).map(v=>isNaN(v)?NaN:v*mult); let ac=get(['total do ativo circulante']); let at=get(['total do ativo']); let pc=get(['total do passivo circulante']); let pnc=get(['total do passivo não circulante','total do passivo nao circulante']); let pl=get(['total do patrimônio líquido','total do patrimonio liquido']); let disp=get(['caixa e equivalentes de caixa']); let cr=get(['contas a receber de clientes']); let est=get(['estoques']); let rec=get(['receita líquida','receita liquida']); let luc=get(['lucro líquido','lucro liquido','resultado do exercício']); let pt=[NaN,NaN]; for(let i=0;i<2;i++){if(!isNaN(pc[i])&&!isNaN(pnc[i])) pt[i]=pc[i]+pnc[i];} return {anos:[ano1,ano0],mult,ac,at,pc,pt,pl,disp,cr,est,rec,luc};}
+async function lerTextoArquivo(f){const ext=f.name.split('.').pop().toLowerCase(); if(ext==='pdf'){if(!window.pdfjsLib) throw new Error('PDF indisponível'); pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; const buf=await f.arrayBuffer(); const pdf=await pdfjsLib.getDocument({data:buf}).promise; let txt=''; for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i); const c=await p.getTextContent(); txt+=c.items.map(x=>x.str).join(' ')+'\n';} return txt;} if(ext==='xlsx'||ext==='xls'){if(!window.XLSX) throw new Error('Excel indisponível'); const buf=await f.arrayBuffer(); const wb=XLSX.read(buf,{type:'array'}); let txt=''; wb.SheetNames.forEach(n=>{txt+=XLSX.utils.sheet_to_csv(wb.Sheets[n])+'\n';}); return txt;} return await f.text();}
+async function processarBalanco(){const f=document.getElementById('uploadBalanco').files[0]; if(!f){document.getElementById('statusBalanco').textContent='Escolha um arquivo primeiro.'; return;} document.getElementById('statusBalanco').textContent='Lendo arquivo...'; try{const texto=await lerTextoArquivo(f); document.getElementById('previewBalanco').textContent=texto.slice(0,4000); const v=extrairValores(texto); if(v.anos[0]){document.getElementById('ano1').value=v.anos[0]; document.getElementById('ano0').value=v.anos[1];} const mapa={ac:'ac',at:'at',pc:'pc',pt:'pt',pl:'pl',rec:'rec',luc:'luc',est:'est',disp:'disp',cr:'cr'}; let ok1=0,ok0=0,det=[]; for(const k in mapa){const par=v[mapa[k]]||[NaN,NaN]; if(!isNaN(par[0])){document.getElementById('a1_'+k).value=par[0]; ok1++; det.push(k.toUpperCase()+' atual R$ '+fmt(par[0]));} if(!isNaN(par[1])){document.getElementById('a0_'+k).value=par[1]; ok0++;}} if(ok1||ok0){document.getElementById('statusBalanco').innerHTML='✅ <b>'+ok1+' campo(s) do exercício atual</b> e <b>'+ok0+' do anterior</b> preenchidos'+(v.mult===1000?' — valores em <b>milhares</b> já x1.000':'')+'.<br>'+det.join(' • ')+'<br><b>Confira cada valor</b>.'; calcular();} else {document.getElementById('statusBalanco').textContent='Não consegui identificar os valores. Veja o texto extraído abaixo.';}}catch(e){document.getElementById('statusBalanco').textContent='Não consegui ler o arquivo: '+e.message;}}
+
 function exportar(){const b=new Blob([localStorage.getItem("credito_cnpj")||"[]"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="analises-credito.json";a.click()}
 function importar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{localStorage.setItem("credito_cnpj",r.result);renderHist()};r.readAsText(f)}
 document.getElementById("dataAn").value=new Date().toISOString().slice(0,10);renderHist();
