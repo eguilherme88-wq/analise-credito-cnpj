@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análise de Crédito por CNPJ</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;background:#eef2f7;margin:0;color:#17202a}
+header{background:#0f3b66;color:#fff;padding:18px 22px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:1100px;margin:auto;padding:16px}.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:0;background:#dbe6f2;padding:10px 14px;border-radius:20px;cursor:pointer;font-weight:700}.tab.active{background:#0f3b66;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}label{font-size:12px;font-weight:700;color:#444;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}textarea{min-height:70px}
+button{background:#0f3b66;color:#fff;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:700}button.sec{background:#e2e8f0;color:#111}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpi{background:#f1f5f9;padding:12px;border-radius:10px}.kpi b{font-size:22px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}
+.alert{background:#fff7cc;border-left:5px solid #eab308;padding:12px;border-radius:8px;margin-bottom:14px}.ok{color:#15803d}.bad{color:#b91c1c}.warn{color:#b45309}
+.hidden{display:none}.links a{display:inline-block;margin:4px 6px 4px 0;background:#eef6ff;padding:8px 10px;border-radius:20px;text-decoration:none;color:#0f3b66;font-weight:700;font-size:13px}
+footer{padding:16px;text-align:center;color:#64748b;font-size:12px}
+@media print{header,.tabs,button,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ddd}}
+</style></head><body>
+<header><h1>📊 Análise de Crédito por CNPJ</h1><p>Central de Balanços (Serpro) • CND Federal • CND Estadual • CND Municipal • CNDT • FGTS</p></header>
+<div class="wrap">
+<div class="alert"><b>Atenção:</b> a Central de Balanços do Serpro e a API CND do Conecta gov exigem credenciais gov.br / Serpro, login e captcha. Este arquivo organiza a coleta, os links oficiais e os cálculos — não faz consulta automática de balanço nem de CND. Lance os valores dos documentos oficiais abaixo.</div>
+
+<div class="tabs no-print">
+<button class="tab active" data-t="consulta">1. Consulta</button><button class="tab" data-t="balanco">2. Balanço e Indicadores</button>
+<button class="tab" data-t="cnd">3. CNDs</button><button class="tab" data-t="parecer">4. Parecer e Score</button><button class="tab" data-t="hist">5. Histórico</button>
+</div>
+
+<section id="consulta" class="card"><h2>Dados da empresa</h2>
+<div class="grid">
+<div><label>CNPJ</label><input id="cnpj" placeholder="00.000.000/0000-00" maxlength="18"></div>
+<div><label>Razão Social</label><input id="razao"></div><div><label>Nome Fantasia</label><input id="fantasia"></div>
+<div><label>Situação</label><input id="situacao"></div><div><label>Porte</label><input id="porte"></div>
+<div><label>CNAE principal</label><input id="cnae"></div><div><label>UF</label><select id="uf"><option value="">Selecione</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+<div><label>Município</label><input id="municipio"></div><div><label>Capital Social (R$)</label><input id="capital" type="number" step="0.01"></div>
+<div><label>Data de abertura</label><input id="abertura" type="date"></div><div><label>Endereço</label><input id="endereco"></div>
+</div><br>
+<button onclick="consultar()">Consultar CNPJ (BrasilAPI)</button> <button class="sec" onclick="limpar()">Limpar</button>
+<p id="msgCnpj"></p>
+<h3>Links oficiais</h3><div class="links">
+<a href="https://centraldebalancos.estaleiro.serpro.gov.br" target="_blank">Central de Balanços — Serpro</a>
+<a href="https://servicos.receita.fazenda.gov.br/Servicos/certidaointernet/pj/emitir" target="_blank">CND Federal — RFB / PGFN</a>
+<a href="https://www.regularize.pgfn.gov.br" target="_blank">Regularize — PGFN</a>
+<a href="https://cndt-certidao.tst.jus.br" target="_blank">CNDT — Trabalhista</a>
+<a href="https://consulta-crf.caixa.gov.br" target="_blank">CRF — FGTS / Caixa</a>
+</div><p>Estadual: consulte a SEFAZ da UF informada. Municipal: consulte a prefeitura do município informado.</p>
+</section>
+
+<section id="balanco" class="card hidden"><h2>Balanço — lance os valores dos documentos oficiais</h2>
+<div class="grid">
+<div><label>Exercício atual</label><input id="ano1" type="number" value="2025"></div><div><label>Exercício anterior</label><input id="ano0" type="number" value="2024"></div>
+</div><h3>Exercício atual (R$)</h3><div class="grid" id="f1"></div><h3>Exercício anterior (R$)</h3><div class="grid" id="f0"></div><br>
+<button onclick="calcular()">Calcular indicadores</button>
+<h3>Indicadores</h3><div id="ind"></div></section>
+
+<section id="cnd" class="card hidden"><h2>CNDs e Regularidade</h2>
+<table><thead><tr><th>Certidão</th><th>Status</th><th>Emissão</th><th>Validade</th><th>Observação</th></tr></thead><tbody id="cnds"></tbody></table><br>
+<button onclick="calcCnd()">Calcular regularidade</button><p id="resCnd"></p></section>
+
+<section id="parecer" class="card hidden"><h2>Parecer e Score</h2>
+<div class="kpis"><div class="kpi">Score<b id="score">—</b><span>0 a 1000</span></div><div class="kpi">Faixa<b id="faixa">—</b></div><div class="kpi">Limite sugerido<b id="limite">—</b></div><div class="kpi">Regularidade CND<b id="reg">—</b></div></div><br>
+<div class="grid"><div><label>Decisão</label><select id="decisao"><option>Aprovar</option><option>Aprovar com garantias</option><option>Reprovar</option><option>Aguardar documentos</option></select></div>
+<div><label>Analista</label><input id="analista"></div><div><label>Data da análise</label><input id="dataAn" type="date"></div></div><br>
+<label>Parecer do analista</label><textarea id="parecerTxt" placeholder="Descreva os pontos positivos, riscos e condições..."></textarea><br><br>
+<button onclick="gerar()">Calcular score + Salvar no histórico</button> <button class="sec" onclick="window.print()">Imprimir / Salvar em PDF</button>
+</section>
+
+<section id="hist" class="card hidden"><h2>Histórico (salvo neste navegador)</h2><div id="histList"></div><br>
+<button class="sec" onclick="exportar()">Exportar JSON</button> <button class="sec" onclick="document.getElementById('imp').click()">Importar JSON</button>
+<input type="file" id="imp" class="hidden" accept=".json" onchange="importar(event)"></section>
+</div><footer>Sistema de apoio à decisão. Não substitui a análise humana nem a consulta oficial nos portais do governo.</footer>
+<script>
+const campos=[["Ativo Circulante","ac"],["Ativo Total","at"],["Passivo Circulante","pc"],["Passivo Total","pt"],["Patrimônio Líquido","pl"],["Receita Líquida","rec"],["Lucro Líquido","luc"],["Estoques","est"],["Disponibilidades","disp"],["Contas a Receber","cr"]];
+function mk(id,pre){document.getElementById(id).innerHTML=campos.map(c=>`<div><label>${c[0]}</label><input id="${pre}_${c[1]}" type="number" step="0.01" value="0"></div>`).join("")} mk("f1","a1"); mk("f0","a0");
+const cndNomes=["Federal — RFB/PGFN","Estadual — SEFAZ","Municipal — Prefeitura","Trabalhista — CNDT","FGTS — CRF"];
+document.getElementById("cnds").innerHTML=cndNomes.map((n,i)=>`<tr><td>${n}</td><td><select id="c${i}"><option>Negativa</option><option>Positiva com efeitos de negativa</option><option>Positiva</option><option>Vencida</option><option>Não apresentada</option></select></td><td><input type="date" id="e${i}"></td><td><input type="date" id="v${i}"></td><td><input id="o${i}"></td></tr>`).join("");
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");["consulta","balanco","cnd","parecer","hist"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.t))});
+document.getElementById("cnpj").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,14);v=v.replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");e.target.value=v});
+function val(id){return parseFloat(document.getElementById(id).value||0)}
+function indCalc(p){const ac=val(p+"_ac"),at=val(p+"_at"),pc=val(p+"_pc"),pt=val(p+"_pt"),pl=val(p+"_pl"),rec=val(p+"_rec"),luc=val(p+"_luc"),est=val(p+"_est");return{lc:pc?ac/pc:0,ls:pc?(ac-est)/pc:0,lg:(pc+pt)?(ac+(at-ac))/(pc+pt):0,end:at?pt/at:0,comp:pt?(pc/pt):0,marg:rec?luc/rec*100:0,roe:pl?luc/pl*100:0,roa:at?luc/at*100:0,cg:ac-pc}}
+function fmt(n,d=2){return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function cls(n,ok,alerta){return n>=ok?"ok":n>=alerta?"warn":"bad"}
+function calcular(){const a=indCalc("a1"),b=indCalc("a0");const rows=[["Liquidez Corrente",a.lc,b.lc,1,0.8],["Liquidez Seca",a.ls,b.ls,0.8,0.5],["Liquidez Geral",a.lg,b.lg,1,0.8],["Endividamento Total (menor melhor)",a.end,b.end,0.6,0.8],["Margem Líquida %",a.marg,b.marg,5,0],["ROE %",a.roe,b.roe,10,0],["ROA %",a.roa,b.roa,5,0],["Capital de Giro R$",a.cg,b.cg,0,-1]];
+document.getElementById("ind").innerHTML=`<table><tr><th>Indicador</th><th>${document.getElementById("ano1").value}</th><th>${document.getElementById("ano0").value}</th><th>Avaliação</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td class="${r[0].includes("Endividamento")?(r[1]<=r[3]?"ok":r[1]<=r[4]?"warn":"bad"):cls(r[1],r[3],r[4])}">${r[0].includes("Endividamento")?(r[1]<=r[3]?"Bom":r[1]<=r[4]?"Atenção":"Crítico"):(r[1]>=r[3]?"Bom":r[1]>=r[4]?"Atenção":"Crítico")}</td></tr>`).join("")}</table>`;return a}
+function calcCnd(){let ok=0,total=5,msgs=[];const hoje=new Date();for(let i=0;i<5;i++){const s=document.getElementById("c"+i).value;if(s==="Negativa"||s==="Positiva com efeitos de negativa")ok++;const v=document.getElementById("v"+i).value;if(v&&new Date(v)<hoje)msgs.push(cndNomes[i]+" vencida em "+new Date(v).toLocaleDateString("pt-BR"))}const p=ok/total*100;document.getElementById("resCnd").innerHTML=`Regularidade: <b>${fmt(p,0)}%</b> — ${ok} de 5 certidões regulares.<br>${msgs.join("<br>")||"Nenhuma certidão vencida informada."}`;document.getElementById("reg").textContent=fmt(p,0)+"%";return p}
+function gerar(){const a=calcular();const reg=calcCnd();let liq=Math.max(0,Math.min(100,(a.lc/2)*100));let end=Math.max(0,100-a.end*100);let rent=Math.max(0,Math.min(100,a.roe*3));let score=Math.round((liq*0.30+end*0.25+rent*0.20+reg*0.25)*10);let faixa=score>=800?"A — Excelente":score>=650?"B — Bom":score>=450?"C — Regular":score>=250?"D — Fraco":"E — Reprovado";let perc=score>=800?0.30:score>=650?0.20:score>=450?0.10:0.05;let lim=val("a1_pl")*perc;document.getElementById("score").textContent=score;document.getElementById("faixa").textContent=faixa;document.getElementById("limite").textContent="R$ "+fmt(lim);
+const item={cnpj:document.getElementById("cnpj").value,empresa:document.getElementById("razao").value,score,faixa,decisao:document.getElementById("decisao").value,data:document.getElementById("dataAn").value||new Date().toISOString().slice(0,10),parecer:document.getElementById("parecerTxt").value};
+let h=JSON.parse(localStorage.getItem("credito_cnpj")||"[]");h.unshift(item);localStorage.setItem("credito_cnpj",JSON.stringify(h));renderHist();alert("Análise salva no histórico!")}
+function renderHist(){let h=JSON.parse(localStorage.getItem("credito_cnpj")||"[]");document.getElementById("histList").innerHTML=h.length?`<table><tr><th>Data</th><th>CNPJ</th><th>Empresa</th><th>Score</th><th>Decisão</th><th></th></tr>${h.map((x,i)=>`<tr><td>${x.data}</td><td>${x.cnpj}</td><td>${x.empresa}</td><td>${x.score}</td><td>${x.decisao}</td><td><button class="sec" onclick="delHist(${i})">Excluir</button></td></tr>`).join("")}</table>`:"Nenhuma análise salva ainda."}
+function delHist(i){let h=JSON.parse(localStorage.getItem("credito_cnpj")||"[]");h.splice(i,1);localStorage.setItem("credito_cnpj",JSON.stringify(h));renderHist()}
+function limpar(){document.querySelectorAll("input,textarea,select").forEach(e=>e.value="");renderHist()}
+async function consultar(){const c=document.getElementById("cnpj").value.replace(/\D/g,"");if(c.length!==14){document.getElementById("msgCnpj").textContent="CNPJ deve ter 14 dígitos.";return}document.getElementById("msgCnpj").textContent="Consultando...";try{const r=await fetch("https://brasilapi.com.br/api/cnpj/v1/"+c);if(!r.ok)throw new Error();const d=await r.json();document.getElementById("razao").value=d.razao_social||"";document.getElementById("fantasia").value=d.nome_fantasia||"";document.getElementById("situacao").value=d.descricao_situacao_cadastral||"";document.getElementById("porte").value=d.porte||"";document.getElementById("cnae").value=(d.cnae_fiscal_descricao||"");document.getElementById("uf").value=d.uf||"";document.getElementById("municipio").value=d.municipio||"";document.getElementById("capital").value=d.capital_social||"";document.getElementById("endereco").value=`${d.logradouro||""} ${d.numero||""} ${d.bairro||""} ${d.municipio||""}/${d.uf||""}`;if(d.data_inicio_atividade)document.getElementById("abertura").value=d.data_inicio_atividade;document.getElementById("msgCnpj").textContent="Dados cadastrais encontrados. Confira o balanço e as CNDs nos portais oficiais."}catch(e){document.getElementById("msgCnpj").textContent="Não foi possível consultar agora. Preencha manualmente e tente novamente."}}
+function exportar(){const b=new Blob([localStorage.getItem("credito_cnpj")||"[]"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="analises-credito.json";a.click()}
+function importar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{localStorage.setItem("credito_cnpj",r.result);renderHist()};r.readAsText(f)}
+document.getElementById("dataAn").value=new Date().toISOString().slice(0,10);renderHist();
+</script></body></html>
